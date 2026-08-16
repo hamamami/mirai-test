@@ -2,25 +2,61 @@ package com.mirai.qa.pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.mirai.qa.utils.MailinatorClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class HomePage {
+
+    private static final Logger log = LoggerFactory.getLogger(HomePage.class);
 
     private final Page page;
 
     private final Locator visitorSetting;
     private final Locator connexionButton;
+    private final Locator byEmailButton;
+    private final Locator emailInput;
+    private final Locator emailConfirmationButton;
+    private final Locator confirmOTP;
+    private final Locator loggedUser;
 
     public HomePage(Page page) {
         this.page = page;
         this.visitorSetting = page.locator(".mt-5").first();
         this.connexionButton = page.locator(".space-y-5");
+        this.byEmailButton = page.locator("[alt='Email logo']").first();
+        this.emailInput = page.locator("input");
+        this.emailConfirmationButton = page.getByTestId("site-email-input-submit-button");
+        this.confirmOTP = page.locator("button");
+        this.loggedUser = page.locator("span.mt-10");
     }
 
-    public void clickOnVisitorSetting() {
+    public void loginWithEmail(String email, MailinatorClient mail) throws Exception {
+        log.debug("Starting email login flow for {}", email);
         visitorSetting.click();
+        connexionButton.click();
+        byEmailButton.click();
+        emailInput.fill(email);
+        emailConfirmationButton.click();
+        log.debug("Email submitted, waiting for OTP");
+
+        MailinatorClient.Email otpEmail = mail.waitForEmail("Your Scopely Account one-time code");
+        if (otpEmail == null) throw new RuntimeException("No OTP email received within 60 seconds");
+
+        String otp = MailinatorClient.extractOtp(otpEmail.content());
+        if (otp == null) throw new RuntimeException("Could not extract OTP from email content");
+        log.debug("OTP extracted: {}", otp);
+
+        for (int i = 0; i < otp.length(); i++) {
+            page.locator("input[data-index='" + i + "']").fill(String.valueOf(otp.charAt(i)));
+        }
+        confirmOTP.click();
+        page.waitForLoadState();
+        log.debug("Login complete");
     }
 
-    public void clickOnConnexionButton() {
-        connexionButton.click();
+    public String getLoggedUser() {
+        visitorSetting.hover();
+        return loggedUser.textContent();
     }
 }

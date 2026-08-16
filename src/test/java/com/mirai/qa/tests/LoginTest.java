@@ -1,0 +1,26 @@
+package com.mirai.qa.tests;
+
+import com.mirai.qa.base.BaseTest;
+import com.mirai.qa.base.EnvConfig;
+import com.mirai.qa.pages.HomePage;
+import com.mirai.qa.utils.MailinatorClient;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class LoginTest extends BaseTest {
+
+    private static final String MAILINATOR_INBOX = EnvConfig.get("TEMP_MAIL_INBOX");
+    private static final String MAILINATOR_PASSWORD = EnvConfig.get("TEMP_MAIL_PASSWORD");
+    private static final String TEMP_USERNAME = EnvConfig.get("TEMP_USERNAME");
+
+    @Test
+    void loginWithEmail() throws Exception {
+        MailinatorClient mail = new MailinatorClient(MAILINATOR_INBOX, MAILINATOR_PASSWORD);
+        HomePage homePage = new HomePage(page);
+        homePage.loginWithEmail(MAILINATOR_INBOX, mail);
+
+        String loggedUser = homePage.getLoggedUser().trim();
+        assertTrue(loggedUser.contains(TEMP_USERNAME), "Expected " + loggedUser + " to contain " + TEMP_USERNAME);
+    }
+}
