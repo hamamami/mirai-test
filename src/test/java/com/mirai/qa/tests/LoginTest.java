@@ -1,13 +1,18 @@
 package com.mirai.qa.tests;
 
+import com.microsoft.playwright.BrowserContext;
 import com.mirai.qa.base.BaseTest;
 import com.mirai.qa.base.EnvConfig;
 import com.mirai.qa.pages.HomePage;
 import com.mirai.qa.utils.MailinatorClient;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+
+import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Order(1)
 public class LoginTest extends BaseTest {
 
     private static final String MAILINATOR_INBOX = EnvConfig.get("TEMP_MAIL_INBOX");
@@ -22,5 +27,8 @@ public class LoginTest extends BaseTest {
 
         String loggedUser = homePage.getLoggedUser().trim();
         assertTrue(loggedUser.contains(TEMP_USERNAME), "Expected " + loggedUser + " to contain " + TEMP_USERNAME);
+
+        context.storageState(new BrowserContext.StorageStateOptions().setPath(Paths.get("target/auth.json")));
+        log.debug("Auth state saved to target/auth.json");
     }
 }

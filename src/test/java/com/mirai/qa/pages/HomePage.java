@@ -19,6 +19,7 @@ public class HomePage {
     private final Locator emailConfirmationButton;
     private final Locator confirmOTP;
     private final Locator loggedUser;
+    private final Locator subMenu;
 
     public HomePage(Page page) {
         this.page = page;
@@ -29,6 +30,7 @@ public class HomePage {
         this.emailConfirmationButton = page.getByTestId("site-email-input-submit-button");
         this.confirmOTP = page.locator("button");
         this.loggedUser = page.locator("span.mt-10");
+        this.subMenu = page.locator("ul.hidden");
     }
 
     public void loginWithEmail(String email, MailinatorClient mail) throws Exception {
@@ -58,5 +60,10 @@ public class HomePage {
     public String getLoggedUser() {
         visitorSetting.hover();
         return loggedUser.textContent();
+    }
+
+    public void goToSubMenuByLabel(String label) {
+        subMenu.locator("li").filter(new Locator.FilterOptions().setHasText(label)).click();
+        page.waitForLoadState();
     }
 }
