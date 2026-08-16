@@ -2,8 +2,8 @@ package com.mirai.qa.tests;
 
 import com.microsoft.playwright.Browser;
 import com.mirai.qa.base.BaseTest;
-import com.mirai.qa.pages.HomePage;
-import com.mirai.qa.pages.ShopPage;
+import com.mirai.qa.pages.web.HomePage;
+import com.mirai.qa.pages.web.ShopPage;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 

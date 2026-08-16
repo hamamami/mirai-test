@@ -1,7 +1,8 @@
-package com.mirai.qa.pages;
+package com.mirai.qa.pages.web;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.mirai.qa.pages.Selectors;
 import com.mirai.qa.utils.MailinatorClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,14 +24,14 @@ public class HomePage {
 
     public HomePage(Page page) {
         this.page = page;
-        this.visitorSetting = page.locator(".mt-5").first();
-        this.connexionButton = page.locator(".space-y-5");
-        this.byEmailButton = page.locator("[alt='Email logo']").first();
+        this.visitorSetting = page.locator(Selectors.VISITOR_SETTING).first();
+        this.connexionButton = page.locator(Selectors.CONNEXION_BUTTON).first();
+        this.byEmailButton = page.locator(Selectors.BY_EMAIL_BUTTON).first();
         this.emailInput = page.locator("input");
         this.emailConfirmationButton = page.getByTestId("site-email-input-submit-button");
         this.confirmOTP = page.locator("button");
-        this.loggedUser = page.locator("span.mt-10");
-        this.subMenu = page.locator("ul.hidden");
+        this.loggedUser = page.locator(Selectors.LOGGED_USER);
+        this.subMenu = page.locator(Selectors.SUB_MENU);
     }
 
     public void loginWithEmail(String email, MailinatorClient mail) throws Exception {
@@ -50,7 +51,7 @@ public class HomePage {
         log.debug("OTP extracted: {}", otp);
 
         for (int i = 0; i < otp.length(); i++) {
-            page.locator("input[data-index='" + i + "']").fill(String.valueOf(otp.charAt(i)));
+            page.locator(Selectors.otpInput(i)).fill(String.valueOf(otp.charAt(i)));
         }
         confirmOTP.click();
         page.waitForLoadState();

@@ -1,0 +1,27 @@
+package com.mirai.qa.pages;
+
+public final class Selectors {
+
+    // Home / Login
+    public static final String VISITOR_SETTING = ".mt-5";
+    public static final String CONNEXION_BUTTON = ".space-y-5";
+    public static final String BY_EMAIL_BUTTON = "[alt='Email logo']";
+    public static final String EMAIL_SUBMIT = "[data-test-id='site-email-input-submit-button']";
+    public static final String LOGGED_USER = "span.mt-10";
+    public static final String SUB_MENU = "ul.hidden";
+    public static final String SUB_MENU_ITEMS = "ul.hidden li";
+
+    // Shop
+    public static final String BUY_BUTTON = ".DetailsModal_modal__price_button__lwdUM";
+    public static final String PAYMENT_IFRAME = "iframe[allowpaymentrequest]";
+
+    public static String itemImage(String personaName) {
+        return "img[src*='" + personaName + "']";
+    }
+
+    public static String otpInput(int index) {
+        return "input[data-index='" + index + "']";
+    }
+
+    private Selectors() {}
+}

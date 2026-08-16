@@ -1,22 +1,21 @@
-package com.mirai.qa.pages;
+package com.mirai.qa.pages.web;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.mirai.qa.pages.Selectors;
 
 public class ShopPage {
 
     private final Page page;
-
     private final Locator uniqueItemButton;
-    private static final String PAYMENT_IFRAME = "iframe[allowpaymentrequest]";
 
     public ShopPage(Page page) {
         this.page = page;
-        this.uniqueItemButton = page.locator(".DetailsModal_modal__price_button__lwdUM");
+        this.uniqueItemButton = page.locator(Selectors.BUY_BUTTON);
     }
 
     public void selectItemByName(String personaName) {
-        page.locator("img[src*='" + personaName + "']").click();
+        page.locator(Selectors.itemImage(personaName)).click();
         page.waitForLoadState();
     }
 
@@ -26,12 +25,12 @@ public class ShopPage {
 
     public boolean isPaymentModalVisible() {
         page.waitForFunction(
-            "document.querySelectorAll('" + PAYMENT_IFRAME + "').length > 0",
+            "document.querySelectorAll('" + Selectors.PAYMENT_IFRAME + "').length > 0",
             null,
             new Page.WaitForFunctionOptions().setTimeout(30_000)
         );
         return (Boolean) page.evaluate(
-            "document.querySelectorAll('" + PAYMENT_IFRAME + "').length > 0"
+            "document.querySelectorAll('" + Selectors.PAYMENT_IFRAME + "').length > 0"
         );
     }
 }

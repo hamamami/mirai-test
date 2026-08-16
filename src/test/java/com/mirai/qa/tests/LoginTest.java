@@ -3,7 +3,7 @@ package com.mirai.qa.tests;
 import com.microsoft.playwright.BrowserContext;
 import com.mirai.qa.base.BaseTest;
 import com.mirai.qa.base.EnvConfig;
-import com.mirai.qa.pages.HomePage;
+import com.mirai.qa.pages.web.HomePage;
 import com.mirai.qa.utils.MailinatorClient;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
