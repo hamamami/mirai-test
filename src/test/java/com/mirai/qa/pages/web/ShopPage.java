@@ -1,7 +1,6 @@
 package com.mirai.qa.pages.web;
 
 import com.microsoft.playwright.Frame;
-import com.microsoft.playwright.FrameLocator;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.PlaywrightException;
@@ -38,18 +37,30 @@ public class ShopPage {
 
     @Step("Then the payment modal should be visible")
     public boolean isPaymentModalVisible() {
-        FrameLocator paymentFrame = page.frameLocator(Selectors.PAYMENT_IFRAME)
-            .frameLocator(Selectors.PAYMENT_WIDGET_IFRAME);
-        Locator cardNumberInput = paymentFrame.locator(Selectors.CARD_NUMBER_INPUT);
         try {
+            Frame cardFrame = waitForFrame(Selectors.CARD_FRAME_MARKER, 60_000);
+            Locator cardNumberInput = cardFrame.locator(Selectors.CARD_NUMBER_INPUT);
             cardNumberInput.waitFor(new Locator.WaitForOptions()
                 .setState(WaitForSelectorState.VISIBLE)
                 .setTimeout(60_000));
+            return cardNumberInput.isVisible();
         } catch (PlaywrightException e) {
             attachPaymentWidgetDiagnostics();
             throw e;
         }
-        return cardNumberInput.isVisible();
+    }
+
+    private Frame waitForFrame(String urlMarker, long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        do {
+            for (Frame frame : page.frames()) {
+                if (frame.url().contains(urlMarker)) {
+                    return frame;
+                }
+            }
+            page.waitForTimeout(250);
+        } while (System.currentTimeMillis() < deadline);
+        throw new PlaywrightException("No frame matching '" + urlMarker + "' attached within " + timeoutMs + "ms");
     }
 
     @Step("Attach payment widget diagnostics for debugging")

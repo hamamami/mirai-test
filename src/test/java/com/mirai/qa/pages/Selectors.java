@@ -21,7 +21,8 @@ public final class Selectors {
     // Payment modal
     public static final String PAYMENT_IFRAME = "iframe[allowpaymentrequest]";
     public static final String PAYMENT_WIDGET_IFRAME = "iframe.xpaystation-widget-lightbox-content-iframe";
-    public static final String CARD_NUMBER_INPUT = "#x-card-number-control-input-card_number";
+    public static final String CARD_NUMBER_INPUT = "input[autocomplete='cc-number']";
+    public static final String CARD_FRAME_MARKER = "elements-inner-accessory-target";
 
     public static final String[] CARD_NUMBER_INPUT_CANDIDATES = {
         CARD_NUMBER_INPUT,
