@@ -1,7 +1,9 @@
 package com.mirai.qa.pages.web;
 
+import com.microsoft.playwright.FrameLocator;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.WaitForSelectorState;
 import com.mirai.qa.pages.Selectors;
 import io.qameta.allure.Step;
 
@@ -28,13 +30,12 @@ public class ShopPage {
 
     @Step("Then the payment modal should be visible")
     public boolean isPaymentModalVisible() {
-        page.waitForFunction(
-            "document.querySelectorAll('" + Selectors.PAYMENT_IFRAME + "').length > 0",
-            null,
-            new Page.WaitForFunctionOptions().setTimeout(30_000)
-        );
-        return (Boolean) page.evaluate(
-            "document.querySelectorAll('" + Selectors.PAYMENT_IFRAME + "').length > 0"
-        );
+        FrameLocator paymentFrame = page.frameLocator(Selectors.PAYMENT_IFRAME)
+            .frameLocator(Selectors.PAYMENT_WIDGET_IFRAME);
+        Locator cardNumberInput = paymentFrame.locator(Selectors.CARD_NUMBER_INPUT);
+        cardNumberInput.waitFor(new Locator.WaitForOptions()
+            .setState(WaitForSelectorState.VISIBLE)
+            .setTimeout(30_000));
+        return cardNumberInput.isVisible();
     }
 }

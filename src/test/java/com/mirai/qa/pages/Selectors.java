@@ -11,13 +11,17 @@ public final class Selectors {
     public static final String SUB_MENU = "ul.hidden";
     public static final String SUB_MENU_ITEMS = "ul.hidden li";
 
-    // Mobile-only variants: the mobile nav/dropdown is visually distinct.
+    // Mobile-only variants: the mobile navigation is visually distinct.
     public static final String MOBILE_LOGGED_USER = "div.mt-28 span";
     public static final String MOBILE_SUB_MENU_ITEMS = ".mt-3 a";
 
     // Shop
     public static final String BUY_BUTTON = ".DetailsModal_modal__price_button__lwdUM";
+    
+    // Payment modal
     public static final String PAYMENT_IFRAME = "iframe[allowpaymentrequest]";
+    public static final String PAYMENT_WIDGET_IFRAME = "iframe.xpaystation-widget-lightbox-content-iframe";
+    public static final String CARD_NUMBER_INPUT = "#x-card-number-control-input-card_number";
 
     public static String itemImage(String personaName) {
         return "img[src*='" + personaName + "']";

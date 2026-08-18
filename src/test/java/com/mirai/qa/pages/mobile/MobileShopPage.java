@@ -35,6 +35,15 @@ public class MobileShopPage {
     public boolean isPaymentModalVisible() {
         wait.until(ExpectedConditions.presenceOfElementLocated(
                 By.cssSelector(Selectors.PAYMENT_IFRAME)));
-        return true;
+        driver.switchTo().frame(driver.findElement(By.cssSelector(Selectors.PAYMENT_IFRAME)));
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.cssSelector(Selectors.PAYMENT_WIDGET_IFRAME)));
+        driver.switchTo().frame(driver.findElement(By.cssSelector(Selectors.PAYMENT_WIDGET_IFRAME)));
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(
+                    By.cssSelector(Selectors.CARD_NUMBER_INPUT))) != null;
+        } finally {
+            driver.switchTo().defaultContent();
+        }
     }
 }
