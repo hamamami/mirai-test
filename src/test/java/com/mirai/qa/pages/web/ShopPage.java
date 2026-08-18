@@ -1,11 +1,17 @@
 package com.mirai.qa.pages.web;
 
+import com.microsoft.playwright.Frame;
 import com.microsoft.playwright.FrameLocator;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import com.mirai.qa.pages.Selectors;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
+
+import java.io.ByteArrayInputStream;
+import java.util.stream.Collectors;
 
 public class ShopPage {
 
@@ -33,9 +39,36 @@ public class ShopPage {
         FrameLocator paymentFrame = page.frameLocator(Selectors.PAYMENT_IFRAME)
             .frameLocator(Selectors.PAYMENT_WIDGET_IFRAME);
         Locator cardNumberInput = paymentFrame.locator(Selectors.CARD_NUMBER_INPUT);
-        cardNumberInput.waitFor(new Locator.WaitForOptions()
-            .setState(WaitForSelectorState.VISIBLE)
-            .setTimeout(60_000));
+        try {
+            cardNumberInput.waitFor(new Locator.WaitForOptions()
+                .setState(WaitForSelectorState.VISIBLE)
+                .setTimeout(60_000));
+        } catch (PlaywrightException e) {
+            attachPaymentWidgetDiagnostics();
+            throw e;
+        }
         return cardNumberInput.isVisible();
+    }
+
+    @Step("Attach payment widget diagnostics for debugging")
+    private void attachPaymentWidgetDiagnostics() {
+        Allure.addAttachment("Page screenshot at failure", "image/png",
+            new ByteArrayInputStream(page.screenshot()), "png");
+
+        Frame widgetFrame = page.frames().stream()
+            .filter(f -> f.url().contains("xpaystation") || f.name().contains("xpaystation"))
+            .reduce((first, last) -> last)
+            .orElse(null);
+
+        if (widgetFrame != null) {
+            Allure.addAttachment("Payment widget iframe URL", "text/plain", widgetFrame.url());
+            Allure.addAttachment("Payment widget iframe HTML", "text/html", widgetFrame.content());
+        } else {
+            String allFrameUrls = page.frames().stream()
+                .map(Frame::url)
+                .collect(Collectors.joining("\n"));
+            Allure.addAttachment("Payment widget iframe not found", "text/plain",
+                "No frame matching 'xpaystation' found. All frame URLs:\n" + allFrameUrls);
+        }
     }
 }
