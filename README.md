@@ -132,6 +132,32 @@ mvn test -Dtest=ShopTest  -f pom.xml
 
 ---
 
+## Test Proofs (Video Recordings)
+
+Screen recordings of successful runs are checked into [`test-proofs/`](test-proofs/):
+
+| File                  | Shows                                          |
+| ---------------------- | ----------------------------------------------- |
+| `web-login.webm`       | `LoginTest` — desktop OTP login, end to end     |
+| `web-shop.webm`        | `ShopTest` — desktop shop flow up to payment modal |
+| `mobile-login.mp4`     | `LoginMobileTest` — Android Chrome OTP login    |
+| `mobile-shop.mp4`      | `ShopMobileTest` — Android Chrome shop flow up to payment modal |
+
+Every test run also produces a video/webm attachment automatically via the
+Allure screen-recording integration (see below) — the files in
+`test-proofs/` are curated copies kept for easy review.
+
+## CI & Reports
+
+Every push/manual run of the `Web Tests` GitHub Actions workflow executes the
+desktop suite and publishes an Allure report (including per-test screen
+recordings) to GitHub Pages:
+
+- Workflow: [`.github/workflows/web-tests.yml`](.github/workflows/web-tests.yml)
+- Live report: https://hamamami.github.io/mirai-test/
+
+---
+
 ## Supported Browsers / Devices
 
 | Platform               | Browser  | Status          |

@@ -11,6 +11,8 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
 
 import java.io.ByteArrayInputStream;
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class ShopPage {
@@ -55,22 +57,33 @@ public class ShopPage {
         Allure.addAttachment("Page screenshot at failure", "image/png",
             new ByteArrayInputStream(page.screenshot()), "png");
 
-        Frame widgetFrame = page.frames().stream()
-            .filter(f -> f.url().contains("xpaystation") || f.name().contains("xpaystation"))
-            .reduce((first, last) -> last)
-            .orElse(null);
+        String allFrameUrls = page.frames().stream()
+            .map(Frame::url)
+            .collect(Collectors.joining("\n"));
+        Allure.addAttachment("All frames at failure", "text/plain", allFrameUrls);
 
-        if (widgetFrame != null) {
-            Allure.addAttachment("Payment widget iframe URL", "text/plain", widgetFrame.url());
-            Allure.addAttachment("Payment widget iframe HTML", "text/html", widgetFrame.content());
-            Allure.addAttachment("Card number selector candidates", "text/plain",
-                testSelectorCandidates(widgetFrame));
-        } else {
-            String allFrameUrls = page.frames().stream()
-                .map(Frame::url)
-                .collect(Collectors.joining("\n"));
-            Allure.addAttachment("Payment widget iframe not found", "text/plain",
-                "No frame matching 'xpaystation' found. All frame URLs:\n" + allFrameUrls);
+        List<Frame> relevantFrames = page.frames().stream()
+            .filter(f -> Arrays.stream(Selectors.PAYMENT_FRAME_MARKERS)
+                .anyMatch(marker -> f.url().contains(marker) || f.name().contains(marker)))
+            .collect(Collectors.toList());
+
+        if (relevantFrames.isEmpty()) {
+            Allure.addAttachment("Payment widget frame not found", "text/plain",
+                "No frame matched any of: " + String.join(", ", Selectors.PAYMENT_FRAME_MARKERS)
+                    + ". See 'All frames at failure' above.");
+            return;
+        }
+
+        for (Frame frame : relevantFrames) {
+            String label = frame.url().length() > 80 ? frame.url().substring(0, 80) + "..." : frame.url();
+            try {
+                Allure.addAttachment("Frame HTML: " + label, "text/html", frame.content());
+            } catch (PlaywrightException e) {
+                Allure.addAttachment("Frame HTML: " + label, "text/plain",
+                    "Could not read content: " + e.getMessage());
+            }
+            Allure.addAttachment("Selector candidates: " + label, "text/plain",
+                testSelectorCandidates(frame));
         }
     }
 

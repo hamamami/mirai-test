@@ -33,7 +33,18 @@ public final class Selectors {
         "input[id*='card_number']",
         "input[class*='card-number']",
         "input[data-testid*='card']",
-        "form input[type='text']"
+        "form input[type='text']",
+        // Stripe Elements / Payment Element markup
+        "input[name='cardnumber']",
+        "input[name='number']",
+        "input[data-elements-stable-field-name='cardNumber']",
+        "#Field-numberInput",
+        ".p-Input#Field-numberInput"
+    };
+
+    public static final String[] PAYMENT_FRAME_MARKERS = {
+        "xpaystation", "playgami-payments", "elements-inner-payment",
+        "elements-inner-accessory-target", "headless-checkout"
     };
 
     public static String itemImage(String personaName) {
