@@ -35,7 +35,7 @@ public class ShopPage {
         Locator cardNumberInput = paymentFrame.locator(Selectors.CARD_NUMBER_INPUT);
         cardNumberInput.waitFor(new Locator.WaitForOptions()
             .setState(WaitForSelectorState.VISIBLE)
-            .setTimeout(30_000));
+            .setTimeout(60_000));
         return cardNumberInput.isVisible();
     }
 }

@@ -19,19 +19,13 @@ jobs:
   test:
     name: Run web tests
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright/java:v1.47.0-noble
     # Pulls secrets/variables from the "prod" GitHub environment.
     environment: prod
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      # EnvConfig reads a literal .env file (not process env vars), so we
-      # materialize one from the "prod" environment's secrets before testing.
       - name: Write .env
         run: |
           cat <<EOF > .env
@@ -41,22 +35,15 @@ jobs:
           TEMP_USERNAME=${{ secrets.TEMP_USERNAME }}
           EOF
 
-      - name: Cache Playwright browsers
+      - name: Cache Maven dependencies
         uses: actions/cache@v4
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pom.xml') }}
-
-      - name: Install Playwright browsers
-        run: mvn -B exec:java -e -D exec.mainClass=com.microsoft.playwright.CLI -D exec.args="install --with-deps chromium" -f pom.xml
-
-      - name: Install Xvfb
-        # BaseTest launches Chromium headed (setHeadless(false)), so CI needs a virtual display.
-        run: sudo apt-get update && sudo apt-get install -y xvfb
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
 
       - name: Run web tests
-        # No -Pmobile profile → surefire's default excludedGroups=mobile keeps this web-only.
-        run: xvfb-run -a mvn -B test
+        run: mvn -B test
 
       - name: Generate Allure report
         if: always()

@@ -3,7 +3,9 @@ package com.mirai.qa.pages.mobile;
 import com.mirai.qa.pages.Selectors;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -21,14 +23,19 @@ public class MobileShopPage {
 
     @Step("When the visitor selects the '{personaName}' item in the shop")
     public void selectItemByName(String personaName) {
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.cssSelector(Selectors.itemImage(personaName)))).click();
+        clickWhenClickable(By.cssSelector(Selectors.itemImage(personaName)));
     }
 
     @Step("And clicks Buy")
     public void buyItem() {
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.cssSelector(Selectors.BUY_BUTTON))).click();
+        clickWhenClickable(By.cssSelector(Selectors.BUY_BUTTON));
+    }
+
+    private void clickWhenClickable(By locator) {
+        WebElement element = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', inline: 'center'});", element);
+        wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
     }
 
     @Step("Then the payment modal should be visible")

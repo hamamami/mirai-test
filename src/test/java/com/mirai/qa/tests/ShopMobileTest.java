@@ -34,7 +34,7 @@ public class ShopMobileTest extends MobileBaseTest {
 
         homePage.goToSubMenuByLabel("Shop");
         MobileShopPage shopPage = new MobileShopPage(driver);
-        shopPage.selectItemByName("gem_pack6");
+        shopPage.selectItemByName("900_gems");
         shopPage.buyItem();
         assertTrue(shopPage.isPaymentModalVisible(), "Payment modal should be visible");
     }

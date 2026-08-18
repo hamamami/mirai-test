@@ -35,7 +35,7 @@ public class BaseTest {
         playwright = Playwright.create();
         playwright.selectors().setTestIdAttribute("data-test-id");
         browser = playwright.chromium().launch(
-            new BrowserType.LaunchOptions().setHeadless(false)
+            new BrowserType.LaunchOptions().setHeadless(isHeadless())
         );
         context = browser.newContext(contextOptions());
         context.addInitScript("localStorage.setItem('ucString', 'N4IgbgpgTgzglgewHYgFwEYA0ICucBq08yaIALAHToDMFADCNgMbIAuUCANp9AJIAmpAJxMyAVjLoxAM2roAbOnRChAQyYKA7JoBMZTZOp1Nx/ifSqAHELEQ6TS/IBGl8Tsv9q1aen1N+ZDr8EE6MIJyqSADmOKpREKTSUGEwEKyscNFooKwAngAOCaggAOIAIgAKAEphcILFANZQvPhkAFbU+QDu+AgA8gCKABJhkLCIKMU69FToIAC+2Dj5/KqsEPwAgqxo6JqOltZkdEKWOli4K2sbAEK5pMibTEwQ+ayb3ADK0GBwLzBhJhQCDXLY7DD7eSHITUIT6MQ6bDAgCOeGB9Wkqk4qWwMFYaxwAOKmwAMiSAPqbADCVIAohUACq0sphPKFUi0gAaFRJvCpvAZYQAFqoYELSGRPCCdDpNN49PImKpqJppJomGJVmJLNJnhA9krVZoIDppGRYWQhHR9Q4dE5zWR5FYmEJ5Px5JIUj8/hABESANoAXWwUXyTE+cCiSCxaEx2Ig2Ey6yg6gyJGKhOgCyAA===');");
@@ -46,6 +46,10 @@ public class BaseTest {
     private void openHomePage(String url) {
         page.navigate(url);
         log.debug("Navigated to {}", url);
+    }
+
+    private static boolean isHeadless() {
+        return Boolean.parseBoolean(System.getProperty("headless", "true"));
     }
 
     protected Browser.NewContextOptions contextOptions() {
