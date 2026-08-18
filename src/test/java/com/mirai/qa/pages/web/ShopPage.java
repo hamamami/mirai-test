@@ -37,17 +37,26 @@ public class ShopPage {
 
     @Step("Then the payment modal should be visible")
     public boolean isPaymentModalVisible() {
-        try {
-            Frame cardFrame = waitForFrame(Selectors.CARD_FRAME_MARKER, 60_000);
-            Locator cardNumberInput = cardFrame.locator(Selectors.CARD_NUMBER_INPUT);
-            cardNumberInput.waitFor(new Locator.WaitForOptions()
-                .setState(WaitForSelectorState.VISIBLE)
-                .setTimeout(60_000));
-            return cardNumberInput.isVisible();
-        } catch (PlaywrightException e) {
-            attachPaymentWidgetDiagnostics();
-            throw e;
+        long deadline = System.currentTimeMillis() + 60_000;
+        PlaywrightException lastError = null;
+        while (System.currentTimeMillis() < deadline) {
+            long remaining = Math.max(1_000, deadline - System.currentTimeMillis());
+            try {
+                Frame cardFrame = waitForFrame(Selectors.CARD_FRAME_MARKER, remaining);
+                Locator cardNumberInput = cardFrame.locator(Selectors.CARD_NUMBER_INPUT);
+                cardNumberInput.waitFor(new Locator.WaitForOptions()
+                    .setState(WaitForSelectorState.VISIBLE)
+                    .setTimeout(remaining));
+                return cardNumberInput.isVisible();
+            } catch (PlaywrightException e) {
+                lastError = e;
+                page.waitForTimeout(250);
+            }
         }
+        attachPaymentWidgetDiagnostics();
+        throw lastError != null
+            ? lastError
+            : new PlaywrightException("Payment modal card input never became visible within 60000ms");
     }
 
     private Frame waitForFrame(String urlMarker, long timeoutMs) {
