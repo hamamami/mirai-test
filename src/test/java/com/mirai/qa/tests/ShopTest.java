@@ -16,9 +16,7 @@ public class ShopTest extends BaseTest {
 
     @Override
     protected Browser.NewContextOptions contextOptions() {
-        return new Browser.NewContextOptions()
-                .setViewportSize(1280, 800)
-                .setStorageStatePath(Paths.get("target/auth.json"));
+        return super.contextOptions().setStorageStatePath(Paths.get("target/auth.json"));
     }
 
     @Test

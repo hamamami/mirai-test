@@ -1,15 +1,17 @@
 package com.mirai.qa.pages.mobile;
 
 import com.mirai.qa.pages.Selectors;
-import com.mirai.qa.utils.MailinatorClient;
+import com.mirai.qa.utils.MailTmClient;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
+import java.util.List;
 
 public class MobileHomePage {
 
@@ -23,19 +25,19 @@ public class MobileHomePage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
-    public void loginWithEmail(String email, MailinatorClient mail) throws Exception {
+    public void loginWithEmail(String email, MailTmClient mail) throws Exception {
         log.debug("Starting mobile email login for {}", email);
-        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(Selectors.VISITOR_SETTING))).click();
-        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(Selectors.CONNEXION_BUTTON))).click();
-        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(Selectors.BY_EMAIL_BUTTON))).click();
+        waitForLastClickable(Selectors.VISITOR_SETTING).click();
+        waitForLastClickable(Selectors.CONNEXION_BUTTON).click();
+        waitForLastClickable(Selectors.BY_EMAIL_BUTTON).click();
         wait.until(ExpectedConditions.elementToBeClickable(By.tagName("input"))).sendKeys(email);
         wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(Selectors.EMAIL_SUBMIT))).click();
         log.debug("Email submitted, waiting for OTP");
 
-        MailinatorClient.Email otpEmail = mail.waitForEmail("Your Scopely Account one-time code");
+        MailTmClient.Email otpEmail = mail.waitForEmail("Your Scopely Account one-time code");
         if (otpEmail == null) throw new RuntimeException("No OTP email received within 60 seconds");
 
-        String otp = MailinatorClient.extractOtp(otpEmail.content());
+        String otp = MailTmClient.extractOtp(otpEmail.content());
         if (otp == null) throw new RuntimeException("Could not extract OTP from email content");
         log.debug("OTP extracted: {}", otp);
 
@@ -48,18 +50,29 @@ public class MobileHomePage {
     }
 
     public String getLoggedUser() {
-        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(Selectors.VISITOR_SETTING))).click();
+        waitForLastClickable(Selectors.VISITOR_SETTING).click();
         return wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector(Selectors.LOGGED_USER))).getText();
+                By.cssSelector(Selectors.MOBILE_LOGGED_USER))).getText();
     }
 
     public void goToSubMenuByLabel(String label) {
-        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(Selectors.VISITOR_SETTING))).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(Selectors.SUB_MENU_ITEMS)));
-        driver.findElements(By.cssSelector(Selectors.SUB_MENU_ITEMS)).stream()
-                .filter(el -> el.getText().trim().equalsIgnoreCase(label))
+        waitForLastClickable(Selectors.VISITOR_SETTING).click();
+        wait.until(d -> d.findElements(By.cssSelector(Selectors.MOBILE_SUB_MENU_ITEMS)).stream()
+                .anyMatch(WebElement::isDisplayed));
+        driver.findElements(By.cssSelector(Selectors.MOBILE_SUB_MENU_ITEMS)).stream()
+                .filter(el -> el.isDisplayed() && el.getText().trim().equalsIgnoreCase(label))
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Sub-menu item not found: " + label))
                 .click();
+    }
+
+    /* Wait for the last clickable element in the list, needed for mobile */
+    private WebElement waitForLastClickable(String cssSelector) {
+        return wait.until(d -> {
+            List<WebElement> elements = d.findElements(By.cssSelector(cssSelector));
+            if (elements.isEmpty()) return null;
+            WebElement last = elements.get(elements.size() - 1);
+            return (last.isDisplayed() && last.isEnabled()) ? last : null;
+        });
     }
 }

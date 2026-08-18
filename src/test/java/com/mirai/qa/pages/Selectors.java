@@ -11,6 +11,10 @@ public final class Selectors {
     public static final String SUB_MENU = "ul.hidden";
     public static final String SUB_MENU_ITEMS = "ul.hidden li";
 
+    // Mobile-only variants: the mobile nav/dropdown is visually distinct.
+    public static final String MOBILE_LOGGED_USER = "div.mt-28 span";
+    public static final String MOBILE_SUB_MENU_ITEMS = ".mt-3 a";
+
     // Shop
     public static final String BUY_BUTTON = ".DetailsModal_modal__price_button__lwdUM";
     public static final String PAYMENT_IFRAME = "iframe[allowpaymentrequest]";

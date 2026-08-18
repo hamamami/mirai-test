@@ -3,7 +3,7 @@ package com.mirai.qa.pages.web;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.mirai.qa.pages.Selectors;
-import com.mirai.qa.utils.MailinatorClient;
+import com.mirai.qa.utils.MailTmClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +34,7 @@ public class HomePage {
         this.subMenu = page.locator(Selectors.SUB_MENU);
     }
 
-    public void loginWithEmail(String email, MailinatorClient mail) throws Exception {
+    public void loginWithEmail(String email, MailTmClient mail) throws Exception {
         log.debug("Starting email login flow for {}", email);
         visitorSetting.click();
         connexionButton.click();
@@ -43,10 +43,10 @@ public class HomePage {
         emailConfirmationButton.click();
         log.debug("Email submitted, waiting for OTP");
 
-        MailinatorClient.Email otpEmail = mail.waitForEmail("Your Scopely Account one-time code");
+        MailTmClient.Email otpEmail = mail.waitForEmail("Your Scopely Account one-time code");
         if (otpEmail == null) throw new RuntimeException("No OTP email received within 60 seconds");
 
-        String otp = MailinatorClient.extractOtp(otpEmail.content());
+        String otp = MailTmClient.extractOtp(otpEmail.content());
         if (otp == null) throw new RuntimeException("Could not extract OTP from email content");
         log.debug("OTP extracted: {}", otp);
 

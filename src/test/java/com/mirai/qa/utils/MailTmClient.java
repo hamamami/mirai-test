@@ -16,10 +16,9 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Temp inbox client backed by mail.tm REST API. */
-public class MailinatorClient {
+public class MailTmClient {
 
-    private static final Logger log = LoggerFactory.getLogger(MailinatorClient.class);
+    private static final Logger log = LoggerFactory.getLogger(MailTmClient.class);
 
     public record Email(String id, String timestamp, String content) {}
 
@@ -30,15 +29,11 @@ public class MailinatorClient {
     private final String password;
     private String token;
 
-    public MailinatorClient(String address, String password) throws Exception {
+    public MailTmClient(String address, String password) throws Exception {
         this.address = address;
         this.password = password;
         this.token = fetchToken();
         log.debug("Authenticated as {}", address);
-    }
-
-    public String getEmailAddr() {
-        return address;
     }
 
     /** Returns raw JSON list of messages in the inbox. */
@@ -78,23 +73,11 @@ public class MailinatorClient {
         return null;
     }
 
-    /** Deletes a single message by ID. */
-    public void deleteMessage(String id) throws Exception {
-        delete(BASE + "/messages/" + id);
-    }
-
-    /** Deletes all messages in the inbox. */
-    public void clearInbox() throws Exception {
-        for (String[] m : parseMessages(getInbox())) deleteMessage(m[0]);
-    }
-
-    /** Extracts the first numeric code (4-8 digits) from email content. */
     public static String extractOtp(String content) {
         Matcher m = Pattern.compile("\\b(\\d{4,8})\\b").matcher(content);
         return m.find() ? m.group(1) : null;
     }
 
-    /** Returns the text body of a specific message. */
     public String getMailContent(String messageId) throws Exception {
         String json = getMessage(messageId);
         Matcher m = Pattern.compile("\"text\"\\s*:\\s*\"(.*?)\"(?=\\s*[,}])", Pattern.DOTALL).matcher(json);
@@ -109,16 +92,6 @@ public class MailinatorClient {
         List<String[]> result = new ArrayList<>();
         while (m.find()) result.add(new String[]{m.group(1), m.group(2), m.group(3)});
         return result;
-    }
-
-    private void delete(String url) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .header("Authorization", "Bearer " + token)
-                .DELETE()
-                .build();
-        HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
-        if (res.statusCode() != 204) throw new RuntimeException("Delete failed " + res.statusCode() + ": " + res.body());
     }
 
     private String fetchToken() throws Exception {

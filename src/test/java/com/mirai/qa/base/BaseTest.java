@@ -33,7 +33,9 @@ public class BaseTest {
     }
 
     protected Browser.NewContextOptions contextOptions() {
-        return new Browser.NewContextOptions().setViewportSize(1280, 800);
+        return new Browser.NewContextOptions()
+                .setViewportSize(1280, 800)
+                .setLocale("en-US");
     }
 
     @AfterEach
