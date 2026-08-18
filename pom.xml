@@ -17,7 +17,17 @@
 
         <playwright.version>1.47.0</playwright.version>
         <junit.version>5.11.0</junit.version>
+        <junit-platform.version>1.11.0</junit-platform.version>
         <appium.version>8.6.0</appium.version>
+        <allure.version>2.29.1</allure.version>
+        <allure-maven.version>2.15.2</allure-maven.version>
+        <!-- Version of the allure-commandline CLI the plugin downloads to render the
+             report. Tracked separately from allure.version (the Java library) since the
+             two artifacts don't share a release cadence — not every allure.version has a
+             matching commandline zip published. The CLI reads the results format, which
+             is stable across versions, so it doesn't need to match allure.version. -->
+        <allure-commandline.version>2.34.1</allure-commandline.version>
+        <aspectj.version>1.9.24</aspectj.version>
     </properties>
 
     <dependencies>
@@ -35,6 +45,12 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <version>${junit-platform.version}</version>
+            <scope>test</scope>
+        </dependency>
 
         <!-- Logging -->
         <dependency>
@@ -50,6 +66,15 @@
             <version>${appium.version}</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Allure reporting: @Step annotations (woven via AspectJ, see surefire argLine below),
+             Given/When/Then step narration, and screen-recording attachments -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-junit5</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -63,6 +88,35 @@
                         <include>**/*Test.java</include>
                     </includes>
                     <excludedGroups>mobile</excludedGroups>
+                    <!-- Load-time weaving so @Step annotations report as Allure steps -->
+                    <argLine>
+                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                    </argLine>
+                    <!-- Keep Allure's raw results under target/ (Allure's own default is
+                         ./allure-results at the repo root) so they sit alongside other build
+                         output and stay covered by the existing target/ gitignore entry. -->
+                    <systemPropertyVariables>
+                        <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                    </systemPropertyVariables>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.aspectj</groupId>
+                        <artifactId>aspectjweaver</artifactId>
+                        <version>${aspectj.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+
+            <!-- `mvn allure:report` builds target/site/allure-maven-plugin (static HTML);
+                 `mvn allure:serve` builds it in a temp dir and opens it in the browser. -->
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <version>${allure-maven.version}</version>
+                <configuration>
+                    <reportVersion>${allure-commandline.version}</reportVersion>
+                    <resultsDirectory>${project.build.directory}/allure-results</resultsDirectory>
                 </configuration>
             </plugin>
         </plugins>

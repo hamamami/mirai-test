@@ -5,6 +5,8 @@ import io.appium.java_client.android.options.UiAutomator2Options;
 import io.appium.java_client.service.local.AppiumDriverLocalService;
 import io.appium.java_client.service.local.AppiumServiceBuilder;
 import io.appium.java_client.service.local.flags.GeneralServerFlag;
+import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.JavascriptExecutor;
@@ -13,7 +15,9 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayInputStream;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -31,6 +35,15 @@ public class MobileBaseTest {
     @BeforeEach
     void setUp() {
         log.debug("Starting Appium service");
+        launchDriver();
+        driver.get(BASE_URL);
+        dismissCookieConsent();
+        startScreenRecording();
+        log.debug("Mobile browser ready at {}", BASE_URL);
+    }
+
+    @Step("Given the Appium service and Android Chrome driver are started")
+    private void launchDriver() {
         service = new AppiumServiceBuilder()
                 .usingAnyFreePort()
                 .withArgument(GeneralServerFlag.ALLOW_INSECURE, "uiautomator2:chromedriver_autodownload")
@@ -45,18 +58,9 @@ public class MobileBaseTest {
 
         log.debug("Launching AndroidDriver on {}", service.getUrl());
         driver = new AndroidDriver(service.getUrl(), caps);
-        driver.get(BASE_URL);
-        dismissCookieConsent();
-        log.debug("Mobile browser ready at {}", BASE_URL);
     }
 
-    /**
-     * The Usercentrics CMP banner renders inside a shadow root
-     * (#usercentrics-cmp-ui), so plain By.cssSelector/By.xpath can't reach it.
-     * Unlike Playwright's addInitScript on web, Selenium/Appium has no way to
-     * pre-seed consent before the CMP script runs, so the banner is real here
-     * and has to be dismissed by clicking through the shadow DOM via JS.
-     */
+    @Step("And the visitor dismisses the cookie consent banner")
     private void dismissCookieConsent() {
         JavascriptExecutor js = (JavascriptExecutor) driver;
         String acceptButtonPresent =
@@ -73,10 +77,34 @@ public class MobileBaseTest {
         }
     }
 
+    @Step("And screen recording is started")
+    private void startScreenRecording() {
+        try {
+            driver.startRecordingScreen();
+        } catch (Exception e) {
+            log.warn("Could not start screen recording", e);
+        }
+    }
+
     @AfterEach
     void tearDown() {
+        attachScreenRecording();
         if (driver != null) driver.quit();
         if (service != null && service.isRunning()) service.stop();
         log.debug("Appium session closed");
+    }
+
+    @Step("Attach the screen recording to the Allure report")
+    private void attachScreenRecording() {
+        if (driver == null) return;
+        try {
+            String base64Video = driver.stopRecordingScreen();
+            if (base64Video == null || base64Video.isEmpty()) return;
+            byte[] videoBytes = Base64.getDecoder().decode(base64Video);
+            Allure.addAttachment("Screen recording", "video/mp4",
+                    new ByteArrayInputStream(videoBytes), "mp4");
+        } catch (Exception e) {
+            log.warn("Could not attach screen recording", e);
+        }
     }
 }
