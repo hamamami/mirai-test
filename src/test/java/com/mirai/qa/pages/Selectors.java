@@ -17,36 +17,12 @@ public final class Selectors {
 
     // Shop
     public static final String BUY_BUTTON = ".DetailsModal_modal__price_button__lwdUM";
-    
+
     // Payment modal
     public static final String PAYMENT_IFRAME = "iframe[allowpaymentrequest]";
     public static final String PAYMENT_WIDGET_IFRAME = "iframe.xpaystation-widget-lightbox-content-iframe";
     public static final String CARD_NUMBER_INPUT = "input[autocomplete='cc-number']";
     public static final String CARD_FRAME_MARKER = "elements-inner-accessory-target";
-
-    public static final String[] CARD_NUMBER_INPUT_CANDIDATES = {
-        CARD_NUMBER_INPUT,
-        "input[placeholder='Card number']",
-        "input[autocomplete='cc-number']",
-        "input[name='card_number']",
-        "input[name*='card']",
-        "input[id*='card-number']",
-        "input[id*='card_number']",
-        "input[class*='card-number']",
-        "input[data-testid*='card']",
-        "form input[type='text']",
-        // Stripe Elements / Payment Element markup
-        "input[name='cardnumber']",
-        "input[name='number']",
-        "input[data-elements-stable-field-name='cardNumber']",
-        "#Field-numberInput",
-        ".p-Input#Field-numberInput"
-    };
-
-    public static final String[] PAYMENT_FRAME_MARKERS = {
-        "xpaystation", "playgami-payments", "elements-inner-payment",
-        "elements-inner-accessory-target", "headless-checkout"
-    };
 
     public static String itemImage(String personaName) {
         return "img[src*='" + personaName + "']";
