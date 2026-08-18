@@ -23,6 +23,19 @@ public final class Selectors {
     public static final String PAYMENT_WIDGET_IFRAME = "iframe.xpaystation-widget-lightbox-content-iframe";
     public static final String CARD_NUMBER_INPUT = "#x-card-number-control-input-card_number";
 
+    public static final String[] CARD_NUMBER_INPUT_CANDIDATES = {
+        CARD_NUMBER_INPUT,
+        "input[placeholder='Card number']",
+        "input[autocomplete='cc-number']",
+        "input[name='card_number']",
+        "input[name*='card']",
+        "input[id*='card-number']",
+        "input[id*='card_number']",
+        "input[class*='card-number']",
+        "input[data-testid*='card']",
+        "form input[type='text']"
+    };
+
     public static String itemImage(String personaName) {
         return "img[src*='" + personaName + "']";
     }

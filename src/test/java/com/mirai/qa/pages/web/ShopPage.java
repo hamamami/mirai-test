@@ -63,6 +63,8 @@ public class ShopPage {
         if (widgetFrame != null) {
             Allure.addAttachment("Payment widget iframe URL", "text/plain", widgetFrame.url());
             Allure.addAttachment("Payment widget iframe HTML", "text/html", widgetFrame.content());
+            Allure.addAttachment("Card number selector candidates", "text/plain",
+                testSelectorCandidates(widgetFrame));
         } else {
             String allFrameUrls = page.frames().stream()
                 .map(Frame::url)
@@ -70,5 +72,20 @@ public class ShopPage {
             Allure.addAttachment("Payment widget iframe not found", "text/plain",
                 "No frame matching 'xpaystation' found. All frame URLs:\n" + allFrameUrls);
         }
+    }
+
+    @Step("Test candidate selectors against the payment widget frame")
+    private String testSelectorCandidates(Frame widgetFrame) {
+        StringBuilder report = new StringBuilder();
+        for (String selector : Selectors.CARD_NUMBER_INPUT_CANDIDATES) {
+            int count;
+            try {
+                count = widgetFrame.locator(selector).count();
+            } catch (PlaywrightException e) {
+                count = -1;
+            }
+            report.append(String.format("%-45s -> %d match(es)%n", selector, count));
+        }
+        return report.toString();
     }
 }

@@ -67,5 +67,22 @@ public class MobileShopPage {
         Allure.addAttachment("Page screenshot at failure", "image/png",
             new ByteArrayInputStream(((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES)), "png");
         Allure.addAttachment("Frame HTML at failure", "text/html", driver.getPageSource());
+        Allure.addAttachment("Card number selector candidates", "text/plain",
+            testSelectorCandidates());
+    }
+
+    @Step("Test candidate selectors against the current frame context")
+    private String testSelectorCandidates() {
+        StringBuilder report = new StringBuilder();
+        for (String selector : Selectors.CARD_NUMBER_INPUT_CANDIDATES) {
+            int count;
+            try {
+                count = driver.findElements(By.cssSelector(selector)).size();
+            } catch (Exception e) {
+                count = -1;
+            }
+            report.append(String.format("%-45s -> %d match(es)%n", selector, count));
+        }
+        return report.toString();
     }
 }
